@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Customers</h2>
+<form class="d-flex mb-3"><input name="q" value="{{ q }}" class="form-control me-2" placeholder="Search e-mail or username"><button class="btn btn-outline-primary">Search</button></form>
+<table class="table table-striped align-middle sortable">
+  <tr><th>Username</th><th>E-mail</th><th>Joined</th><th class="text-end">Orders</th><th></th></tr>
+  {% for u in customers %}
+  <tr>
+    <td>{{ u.username }}</td><td>{{ u.email }}</td>
+    <td>{{ u.created_at.strftime('%Y-%m-%d') }}</td>
+    <td class="text-end">{{ u.orders }}</td>
+    <td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('customer_detail', email=u.email) }}">View</a></td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

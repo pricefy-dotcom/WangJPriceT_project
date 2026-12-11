@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Admin Login</h2>
+<form method="post" class="col-md-4">
+  <label class="form-label">Username</label>
+  <input name="username" class="form-control mb-2" required autofocus>
+  <label class="form-label">Password</label>
+  <input name="password" type="password" class="form-control mb-3" required>
+  <button class="btn btn-primary">Log in</button>
+</form>
+{% endblock %}

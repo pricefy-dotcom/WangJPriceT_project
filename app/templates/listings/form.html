@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ 'Edit listing #' ~ lid if lid else 'New listing' }}</h2>
+<form method="post" class="col-md-6">
+  <label class="form-label">Retailer *</label>
+  <select name="retailer_email" class="form-select mb-2" required {% if lid %}disabled{% endif %}>
+    <option value="">-- choose a retailer --</option>
+    {% for r in retailers %}
+    <option value="{{ r.contact_email }}" {% if r.contact_email == listing.retailer_email %}selected{% endif %}>{{ r.retailer_name }}</option>
+    {% endfor %}
+  </select>
+  <label class="form-label">Product *</label>
+  <select name="product_id" class="form-select mb-2" required {% if lid %}disabled{% endif %}>
+    <option value="">-- choose a product --</option>
+    {% for p in products %}
+    <option value="{{ p.product_id }}" {% if p.product_id|string == listing.product_id|string %}selected{% endif %}>{{ p.label }}</option>
+    {% endfor %}
+  </select>
+  {% if lid %}<div class="form-text mb-2">Retailer and product cannot be changed. Create a new listing instead.</div>{% endif %}
+  <label class="form-label">Price ($) *</label>
+  <input name="price" type="number" step="0.01" min="0.01" class="form-control mb-2" required value="{{ listing.price or '' }}">
+  <label class="form-label">Stock *</label>
+  <input name="stock_qty" type="number" step="1" min="0" class="form-control mb-2" required value="{{ listing.stock_qty if listing.stock_qty is not none else '' }}">
+  <label class="form-label">Status *</label>
+  <select name="listing_status" class="form-select mb-1" required>
+    {% for s in statuses %}
+    <option value="{{ s }}" {% if s == listing.listing_status %}selected{% endif %}>{{ s }}</option>
+    {% endfor %}
+  </select>
+  <div class="form-text mb-3">Stock 0 sets an active listing to out_of_stock automatically; restocking sets it back to active.</div>
+  <button class="btn btn-primary">Save</button>
+  <a href="{{ url_for('listings') }}" class="btn btn-link">Cancel</a>
+</form>
+{% endblock %}

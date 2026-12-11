@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Reviews</h2>
+<form class="mb-3 col-md-3">
+  <select name="max_rating" class="form-select" onchange="this.form.submit()">
+    <option value="">All ratings</option>
+    {% for n in [1, 2, 3, 4] %}
+    <option value="{{ n }}" {% if n == max_rating %}selected{% endif %}>{{ n }} star{{ 's' if n > 1 }} or lower</option>
+    {% endfor %}
+  </select>
+</form>
+<table class="table table-striped align-middle sortable">
+  <tr><th>Date</th><th>Product</th><th>Customer</th><th>Rating</th><th>Comment</th><th></th></tr>
+  {% for r in reviews %}
+  <tr>
+    <td>{{ r.created_at.strftime('%Y-%m-%d') }}</td>
+    <td>{{ r.product_name }}</td>
+    <td>{{ r.username }}</td>
+    <td class="text-nowrap text-warning" data-sort="{{ r.rating }}">{{ '★' * r.rating }}<span class="text-muted">{{ '☆' * (5 - r.rating) }}</span></td>
+    <td>{{ r.comment or '' }}</td>
+    <td>
+      <form method="post" action="{{ url_for('review_delete', rid=r.review_id) }}" onsubmit="return confirm('Delete this review?')">
+        <input type="hidden" name="max_rating" value="{{ max_rating or '' }}">
+        <button class="btn btn-sm btn-outline-danger">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6" class="text-muted">No reviews.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

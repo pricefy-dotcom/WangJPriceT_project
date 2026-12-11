@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Retailers</h2>
+<a class="btn btn-primary mb-3" href="{{ url_for('retailer_new') }}">+ New retailer</a>
+<table class="table table-striped sortable">
+  <tr><th>Name</th><th>Contact e-mail</th><th>Store</th><th>Listings</th><th></th></tr>
+  {% for r in retailers %}
+  <tr>
+    <td>{{ r.retailer_name }}</td><td>{{ r.contact_email }}</td><td>{{ r.store_name }}</td><td>{{ r.listings }}</td>
+    <td>
+      <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('retailer_edit', email=r.contact_email) }}">Edit</a>
+      <form method="post" action="{{ url_for('retailer_delete', email=r.contact_email) }}" class="d-inline"
+            onsubmit="return confirm('Delete this retailer? Its unsold listings are deleted too.')">
+        <button class="btn btn-sm btn-outline-danger">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

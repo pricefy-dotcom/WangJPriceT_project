@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Dashboard</h2>
+<ul>
+  <li>Products: {{ c.products }}</li>
+  <li>Retailers: {{ c.retailers }}</li>
+  <li>Listings: {{ c.listings }}</li>
+  <li>Customers: {{ c.customers }}</li>
+  <li>Pending orders: {{ c.pending_orders }}</li>
+  <li>Reviews: {{ c.reviews }}</li>
+  <li>Out of stock: {{ c.out_of_stock }}</li>
+</ul>
+{% endblock %}

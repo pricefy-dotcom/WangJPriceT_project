@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Listings</h2>
+<form class="d-flex mb-3"><input name="q" value="{{ q }}" class="form-control me-2" placeholder="Search product or retailer"><button class="btn btn-outline-primary">Search</button></form>
+<a class="btn btn-primary mb-3" href="{{ url_for('listing_new') }}">+ New listing</a>
+<table class="table table-striped align-middle sortable">
+  <tr><th>ID</th><th>Product</th><th>Retailer</th><th class="text-end">Price</th><th class="text-end">Stock</th><th>Status</th><th class="text-end">Units sold</th><th></th></tr>
+  {% for l in listings %}
+  <tr>
+    <td>{{ l.listing_id }}</td>
+    <td>{{ l.product_name }} <span class="text-muted">({{ l.brand }})</span></td>
+    <td>{{ l.retailer_name }}</td>
+    <td class="text-end">${{ l.price }}</td>
+    <td class="text-end">{{ l.stock_qty }}</td>
+    <td><span class="badge {{ {'active': 'bg-success', 'inactive': 'bg-secondary', 'out_of_stock': 'bg-danger'}[l.listing_status] }}">{{ l.listing_status }}</span></td>
+    <td class="text-end">{{ l.units_sold }}</td>
+    <td>
+      <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('listing_edit', lid=l.listing_id) }}">Edit</a>
+      <form method="post" action="{{ url_for('listing_delete', lid=l.listing_id) }}" class="d-inline" onsubmit="return confirm('Delete this listing?')">
+        <button class="btn btn-sm btn-outline-danger">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

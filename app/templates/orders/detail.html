@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Order #{{ o.sale_id }} <span class="badge {{ badge.get(o.order_status, '') }} fs-6 align-middle">{{ o.order_status }}</span></h2>
+<p class="text-muted">Placed {{ o.order_date.strftime('%Y-%m-%d %H:%M') }} by
+  <a href="{{ url_for('customer_detail', email=o.email) }}">{{ o.username }}</a></p>
+<p><strong>Ship to:</strong> {{ o.recipient_name }}, {{ o.street_address }}, {{ o.city }}, {{ o.state }} {{ o.zip_code }}</p>
+
+<table class="table table-sm">
+  <tr><th>Product</th><th>Retailer</th><th class="text-end">Qty</th><th class="text-end">Unit price</th><th class="text-end">Line total</th></tr>
+  {% for i in items %}
+  <tr><td>{{ i.product_name }}</td><td>{{ i.retailer_name }}</td><td class="text-end">{{ i.quantity }}</td>
+      <td class="text-end">${{ i.unit_price }}</td><td class="text-end">${{ i.line_total }}</td></tr>
+  {% endfor %}
+  <tr><th colspan="4" class="text-end">Order total</th><th class="text-end">${{ o.total }}</th></tr>
+</table>
+
+<div class="row g-3 mt-2">
+  <div class="col-md-4"><div class="card card-body">
+    <h5>Order status</h5>
+    <form method="post" action="{{ url_for('order_update_status', sid=o.sale_id) }}">
+      <select name="order_status" class="form-select mb-2">
+        {% for s in order_statuses %}<option {% if s == o.order_status %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select>
+      <button class="btn btn-primary btn-sm">Update</button>
+    </form>
+    <div class="form-text">Completed needs a completed payment and a delivered package. Completed and cancelled are final.</div>
+  </div></div>
+
+  <div class="col-md-4"><div class="card card-body">
+    <h5>Payment</h5>
+    {% if o.payment_status %}
+    <p class="mb-2">${{ o.amount }} · paid {{ o.paid_at.strftime('%Y-%m-%d') if o.paid_at else '—' }}</p>
+    <form method="post" action="{{ url_for('order_update_payment', sid=o.sale_id) }}">
+      <select name="payment_status" class="form-select mb-2">
+        {% for s in payment_statuses %}<option {% if s == o.payment_status %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select>
+      <button class="btn btn-primary btn-sm">Update</button>
+    </form>
+    {% else %}<p class="text-muted">No payment record.</p>{% endif %}
+  </div></div>
+
+  <div class="col-md-4"><div class="card card-body">
+    <h5>Delivery</h5>
+    <form method="post" action="{{ url_for('order_update_delivery', sid=o.sale_id) }}">
+      <select name="delivery_status" class="form-select mb-2">
+        {% for s in delivery_statuses %}<option {% if s == o.delivery_status %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select>
+      <input name="carrier" list="carriers" class="form-control mb-2" placeholder="Carrier" required maxlength="50" value="{{ o.carrier or '' }}">
+      <datalist id="carriers">{% for c in carriers %}<option value="{{ c }}">{% endfor %}</datalist>
+      <input name="tracking_number" class="form-control mb-2" placeholder="Tracking number" maxlength="50" value="{{ o.tracking_number or '' }}">
+      <button class="btn btn-primary btn-sm">Save delivery</button>
+    </form>
+    <div class="form-text">A tracking number is required once the package is shipped.</div>
+  </div></div>
+</div>
+<a href="{{ url_for('orders') }}" class="d-inline-block mt-3">&larr; Back to orders</a>
+{% endblock %}

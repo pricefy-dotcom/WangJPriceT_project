@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Orders</h2>
+<form class="mb-3 col-md-3">
+  <select name="status" class="form-select" onchange="this.form.submit()">
+    <option value="">All statuses</option>
+    {% for s in statuses %}<option value="{{ s }}" {% if s == status %}selected{% endif %}>{{ s }}</option>{% endfor %}
+  </select>
+</form>
+<table class="table table-striped align-middle sortable">
+  <tr><th>Order</th><th>Date</th><th>Customer</th><th>Status</th><th>Payment</th><th>Delivery</th><th class="text-end">Total</th></tr>
+  {% for o in orders %}
+  <tr>
+    <td><a href="{{ url_for('order_detail', sid=o.sale_id) }}">#{{ o.sale_id }}</a></td>
+    <td>{{ o.order_date.strftime('%Y-%m-%d') }}</td>
+    <td>{{ o.username }}</td>
+    <td><span class="badge {{ badge.get(o.order_status, '') }}">{{ o.order_status }}</span></td>
+    <td><span class="badge {{ badge.get(o.payment_status, '') }}">{{ o.payment_status }}</span></td>
+    <td><span class="badge {{ badge.get(o.delivery_status, '') }}">{{ o.delivery_status }}</span></td>
+    <td class="text-end">${{ o.total }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

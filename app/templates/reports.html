@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Reports</h2>
+<p class="text-muted">Revenue counts completed orders only.</p>
+
+<div class="row g-4">
+  <div class="col-lg-7"><div class="card card-body">
+    <h5>Monthly sales</h5>
+    <canvas id="monthlyChart" height="160"></canvas>
+  </div></div>
+  <div class="col-lg-5"><div class="card card-body">
+    <h5>Revenue by retailer</h5>
+    <canvas id="retailerChart" height="260"></canvas>
+  </div></div>
+</div>
+
+<h4 class="mt-4">Category summary</h4>
+<table class="table table-sm sortable">
+  <tr><th>Category</th><th class="text-end">Products</th><th class="text-end">Avg rating</th><th class="text-end">Units sold</th></tr>
+  {% for c in categories %}
+  <tr><td>{{ c.category }}</td><td class="text-end">{{ c.products }}</td>
+      <td class="text-end">{{ c.avg_rating or '—' }}</td><td class="text-end">{{ c.units_sold }}</td></tr>
+  {% endfor %}
+</table>
+
+<h4 class="mt-4">Restock alerts</h4>
+<form class="d-flex align-items-center mb-2 col-md-5">
+  <label class="me-2 text-nowrap">Stock at or below</label>
+  <input name="threshold" type="number" min="0" max="1000" value="{{ threshold }}" class="form-control me-2">
+  <button class="btn btn-outline-primary">Apply</button>
+</form>
+<table class="table table-sm sortable">
+  <tr><th>Product</th><th>Retailer</th><th class="text-end">Stock</th><th class="text-end">Units sold</th></tr>
+  {% for r in restock %}
+  <tr><td>{{ r.product_name }}</td><td>{{ r.retailer_name }}</td>
+      <td class="text-end">{{ r.stock_qty }}</td><td class="text-end">{{ r.units_sold }}</td></tr>
+  {% else %}
+  <tr><td colspan="4" class="text-muted">No listings at or below {{ threshold }} units.</td></tr>
+  {% endfor %}
+</table>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script>
+const data = {{ chart_data|tojson }};
+new Chart(document.getElementById('monthlyChart'), {
+  data: {
+    labels: data.months,
+    datasets: [
+      { type: 'line', label: 'Revenue ($)', data: data.monthly_revenue, yAxisID: 'y' },
+      { type: 'bar',  label: 'Orders',      data: data.monthly_orders,  yAxisID: 'y1' }
+    ]
+  },
+  options: {
+    scales: {
+      y:  { position: 'left',  title: { display: true, text: 'Revenue ($)' } },
+      y1: { position: 'right', title: { display: true, text: 'Orders' }, grid: { drawOnChartArea: false } }
+    }
+  }
+});
+new Chart(document.getElementById('retailerChart'), {
+  type: 'bar',
+  data: { labels: data.retailers, datasets: [{ label: 'Revenue ($)', data: data.retailer_revenue }] },
+  options: { indexAxis: 'y', plugins: { legend: { display: false } } }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Products</h2>
+<form class="d-flex mb-3"><input name="q" value="{{ q }}" class="form-control me-2" placeholder="Search name, brand or category"><button class="btn btn-outline-primary">Search</button></form>
+<a class="btn btn-primary mb-3" href="{{ url_for('product_new') }}">+ New product</a>
+<table class="table table-striped sortable">
+  <tr><th>ID</th><th>Name</th><th>Brand</th><th>Category</th><th>Avg rating</th><th>Listings</th><th></th></tr>
+  {% for p in products %}
+  <tr>
+    <td>{{ p.product_id }}</td><td>{{ p.product_name }}</td><td>{{ p.brand }}</td><td>{{ p.category }}</td>
+    <td>{{ p.avg_rating or '—' }}</td><td>{{ p.listings }}</td>
+    <td>
+      <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('product_edit', pid=p.product_id) }}">Edit</a>
+      <form method="post" action="{{ url_for('product_delete', pid=p.product_id) }}" class="d-inline" onsubmit="return confirm('Delete this product?')">
+        <button class="btn btn-sm btn-outline-danger">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

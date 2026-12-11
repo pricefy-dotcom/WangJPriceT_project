@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ 'Edit' if old_email else 'New' }} retailer</h2>
+<form method="post" class="col-md-6">
+  <label class="form-label">Contact e-mail *</label>
+  <input name="contact_email" type="email" class="form-control mb-2" required maxlength="255" value="{{ retailer.contact_email or '' }}">
+  <label class="form-label">Retailer name *</label>
+  <input name="retailer_name" class="form-control mb-2" required maxlength="100" value="{{ retailer.retailer_name or '' }}">
+  <label class="form-label">Store *</label>
+  <select name="website_url" class="form-select mb-3" required>
+    <option value="">-- choose a store --</option>
+    {% for s in stores %}
+    <option value="{{ s.website_url }}" {% if s.website_url == retailer.website_url %}selected{% endif %}>{{ s.store_name }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn btn-primary">Save</button>
+  <a href="{{ url_for('retailers') }}" class="btn btn-link">Cancel</a>
+</form>
+{% endblock %}

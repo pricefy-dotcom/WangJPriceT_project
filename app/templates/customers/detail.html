@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex align-items-center mb-3">
+  <h2 class="me-auto">{{ customer.username }}</h2>
+  <a class="btn btn-outline-secondary me-2" href="{{ url_for('customer_edit', email=customer.email) }}">Edit</a>
+  <form method="post" action="{{ url_for('customer_delete', email=customer.email) }}"
+        onsubmit="return confirm('Delete this customer? Their addresses, cart and reviews are deleted too.')">
+    <button class="btn btn-outline-danger">Delete</button>
+  </form>
+</div>
+<p>{{ customer.email }} · joined {{ customer.created_at.strftime('%Y-%m-%d') }}</p>
+
+<h4 class="mt-4">Addresses</h4>
+<table class="table table-sm">
+  <tr><th>Recipient</th><th>Street</th><th>City</th><th>State</th><th>ZIP</th></tr>
+  {% for a in addresses %}
+  <tr><td>{{ a.recipient_name }}</td><td>{{ a.street_address }}</td><td>{{ a.city }}</td><td>{{ a.state }}</td><td>{{ a.zip_code }}</td></tr>
+  {% else %}
+  <tr><td colspan="5" class="text-muted">No addresses.</td></tr>
+  {% endfor %}
+</table>
+
+<h4 class="mt-4">Cart</h4>
+<table class="table table-sm">
+  <tr><th>Product</th><th>Retailer</th><th class="text-end">Qty</th><th class="text-end">Price</th><th class="text-end">Line total</th></tr>
+  {% for i in cart %}
+  <tr><td>{{ i.product_name }}</td><td>{{ i.retailer_name }}</td><td class="text-end">{{ i.quantity }}</td>
+      <td class="text-end">${{ i.price }}</td><td class="text-end">${{ i.line_total }}</td></tr>
+  {% else %}
+  <tr><td colspan="5" class="text-muted">Cart is empty.</td></tr>
+  {% endfor %}
+  {% if cart %}<tr><th colspan="4" class="text-end">Total</th><th class="text-end">${{ cart_total }}</th></tr>{% endif %}
+</table>
+
+<h4 class="mt-4">Order history</h4>
+<table class="table table-sm sortable">
+  <tr><th>Order</th><th>Date</th><th>Status</th><th>Payment</th><th class="text-end">Total</th></tr>
+  {% for o in orders %}
+  <tr><td><a href="{{ url_for('order_detail', sid=o.sale_id) }}">#{{ o.sale_id }}</a></td><td>{{ o.order_date.strftime('%Y-%m-%d') }}</td>
+      <td>{{ o.order_status }}</td><td>{{ o.payment_status }}</td><td class="text-end">${{ o.total }}</td></tr>
+  {% else %}
+  <tr><td colspan="5" class="text-muted">No orders.</td></tr>
+  {% endfor %}
+</table>
+<a href="{{ url_for('customers') }}">&larr; Back to customers</a>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ 'Edit' if pid else 'New' }} product</h2>
+<form method="post" class="col-md-6">
+  <label class="form-label">Name *</label>
+  <input name="product_name" class="form-control mb-2" required maxlength="150" value="{{ product.product_name or '' }}">
+  <label class="form-label">Category *</label>
+  <input name="category" class="form-control mb-2" required maxlength="50" value="{{ product.category or '' }}">
+  <label class="form-label">Brand *</label>
+  <input name="brand" class="form-control mb-2" required maxlength="80" value="{{ product.brand or '' }}">
+  <label class="form-label">Description</label>
+  <textarea name="description" class="form-control mb-3">{{ product.description or '' }}</textarea>
+  <button class="btn btn-primary">Save</button>
+  <a href="{{ url_for('products') }}" class="btn btn-link">Cancel</a>
+</form>
+{% endblock %}

@@ -1,4 +1,4 @@
-# CS 5200 Final Project: ShopSphere Marketplace Administration
+# CS 5200 Final Project: ShopSphere Admin
 
 Group WangJPriceT
 
@@ -67,7 +67,7 @@ Bootstrap 5.3 and Chart.js 4 load from a CDN, so they need no install.
 ## 4. Conceptual Design
 
 - TODO: insert the UML class diagram.
-- 15 classes and their relationships:
+- 12 classes, 2 association classes (CartItem, SaleItem), and their relationships:
   - Store 1 — * Retailer
   - Retailer 1 — * Listing (`store_inventory`) * — 1 Product
   - Customer (`app_user`) 1 — * Address * — 1 ZipCode

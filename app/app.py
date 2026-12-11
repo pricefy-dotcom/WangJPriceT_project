@@ -65,7 +65,7 @@ def product_new():
             return redirect(url_for("products"))
         except DBError as e:
             flash(str(e), "danger")          # e.g. "That product already exists for this brand."
-    return render_template("products/detail.html", product=request.form)
+    return render_template("products/form.html", product=request.form)
 
 @app.route("/products/<int:pid>/edit", methods=["GET", "POST"])
 @login_required
@@ -77,12 +77,12 @@ def product_edit(pid):
             return redirect(url_for("products"))
         except DBError as e:
             flash(str(e), "danger")
-            return render_template("products/detail.html", product=request.form, pid=pid)
+            return render_template("products/form.html", product=request.form, pid=pid)
     rows = call_proc("sp_get_product", [pid])[0]
     if not rows:
         flash("Product not found.", "warning")
         return redirect(url_for("products"))
-    return render_template("products/detail.html", product=rows[0], pid=pid)
+    return render_template("products/form.html", product=rows[0], pid=pid)
 
 @app.route("/products/<int:pid>/delete", methods=["POST"])
 @login_required
@@ -107,7 +107,7 @@ def retailer_args(f):
     return [f.get("contact_email", ""), f.get("retailer_name", ""), f.get("website_url", "")]
 
 def retailer_form(retailer, old_email=None):
-    return render_template("retailers/detail.html", retailer=retailer,
+    return render_template("retailers/form.html", retailer=retailer,
                            stores=store_options(), old_email=old_email)
 
 @app.route("/retailers")
@@ -191,7 +191,7 @@ def listing_form(listing, lid=None):
         products = call_proc("sp_product_options")[0]
     except DBError as e:
         flash(str(e), "danger"); retailers, products = [], []
-    return render_template("listings/detail.html", listing=listing, lid=lid,
+    return render_template("listings/form.html", listing=listing, lid=lid,
                            retailers=retailers, products=products, statuses=LISTING_STATUSES)
 
 @app.route("/listings")
@@ -292,7 +292,7 @@ def customer_edit(email):
             return redirect(url_for("customer_detail", email=new_email))
         except DBError as e:
             flash(str(e), "danger")
-            return render_template("customers/detail.html", customer=f, old_email=email)
+            return render_template("customers/form.html", customer=f, old_email=email)
     try:
         profile = call_proc("sp_get_customer", [email])[0]
     except DBError as e:
@@ -300,7 +300,7 @@ def customer_edit(email):
     if not profile:
         flash("Customer not found.", "warning")
         return redirect(url_for("customers"))
-    return render_template("customers/detail.html", customer=profile[0], old_email=email)
+    return render_template("customers/form.html", customer=profile[0], old_email=email)
 
 @app.route("/customers/<email>/delete", methods=["POST"])
 @login_required

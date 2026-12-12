@@ -13,12 +13,16 @@ Group WangJPriceT
 | `database/seed.sql` | Sample data, loaded after `schema.sql` |
 | `database/generate_seed.py` | Script that generates `seed.sql` (fixed random seed, so the data is always the same) |
 | `app/` | Flask web application for the store administrator |
+| `docs/` | Diagrams from the final report: UML class diagram, EER diagram and user-flow activity diagram |
 
 ## 1. Project Overview
 
 - **Data domain:** ShopSphere, an online marketplace. Retailers list products, customers fill carts and place orders, and each order has a payment, a delivery and optional product reviews.
 - **User of the application:** a store administrator, who manages the catalog, retailers, listings, customers, orders and reviews, and reads sales reports.
-- TODO: team members and who did what.
+- **Motivation:** a single purchase touches a customer, an address, a retailer's listing, a payment and a delivery, and each of these must stay consistent with the others. We wanted to see how these pieces fit together on a smaller scale, with over 1,600 rows of sample data across 15 tables.
+- **Team members:**
+  - Jingcheng Wang: front end (Flask), video recording and report writing
+  - Tyler Price: back end (MySQL Workbench), video recording and report writing
 
 ## 2. README: Building and Running the Project
 
@@ -27,7 +31,7 @@ Group WangJPriceT
 | Software | Version used | Download |
 | --- | --- | --- |
 | MySQL Community Server | 9.7 (the dump was produced by 8.0.46) | https://dev.mysql.com/downloads/mysql/ |
-| MySQL Workbench | TODO | https://dev.mysql.com/downloads/workbench/ |
+| MySQL Workbench | 8.0.47 | https://dev.mysql.com/downloads/workbench/ |
 | Python | 3.12 | https://www.python.org/downloads/ |
 | Flask, mysql-connector-python | see `app/requirements.txt` | installed with pip |
 
@@ -52,7 +56,20 @@ Bootstrap 5.3 and Chart.js 4 load from a CDN, so they need no install.
 6. Start the app with `flask --app app run --debug` and open http://127.0.0.1:5000.
 7. Log in with a demo admin account created by `database/generate_seed.py` (for example, username `admin`).
 
-- TODO: Windows equivalents of the commands.
+### Windows
+
+The steps are the same as above; only the commands differ. Run them in PowerShell from the project folder.
+
+1. Load the database in MySQL Workbench: **Server → Data Import**, select **Import from Self-Contained File**, choose `database/WangJPriceT_dump.sql`, and click **Start Import**. Refresh the Schemas panel; `ecommerce_site` should appear with 15 tables. (This also works on macOS.)
+2. Create a virtual environment and install the packages:
+   ```powershell
+   cd app
+   python -m venv .venv
+   .venv\Scripts\Activate.ps1
+   pip install -r requirements.txt
+   ```
+3. Set the database password: `$env:DB_PASSWORD = "<your MySQL root password>"`
+4. Start the app with `flask --app app run --debug` and open http://127.0.0.1:5000.
 
 ## 3. Technical Specifications
 
@@ -62,11 +79,17 @@ Bootstrap 5.3 and Chart.js 4 load from a CDN, so they need no install.
 - **DBMS:** MySQL 8.0 or later
 - **Front end:** HTML with Bootstrap 5, Chart.js 4 for charts, and a small JavaScript file (`app/static/sort.js`) for sortable table columns
 - **Tools:** MySQL Workbench, PyCharm
+- **Versions tested:** Flask 3.1.3, Jinja2 3.1.6, Werkzeug 3.1.9, mysql-connector-python 26.10.0, Bootstrap 5.3.3, Chart.js 4
+- **Code editors and version control:** VS Code, PyCharm, GitHub
 - **Architecture:** browser → Flask routes (`app/app.py`) → `call_proc()` (`app/db.py`) → stored procedures → tables and triggers
 
 ## 4. Conceptual Design
 
-- TODO: insert the UML class diagram.
+![UML class diagram](docs/uml_class_diagram.png)
+
+- Each class has a single primary key. A natural key is used wherever an existing attribute is guaranteed to be unique, such as `website_url`, `contact_email`, `email` and `username`.
+- An address's zip code, city and state are modeled as a multi-valued `location` attribute.
+- Status values: listings are active, inactive or out_of_stock; orders are pending, completed or cancelled; payments are pending, completed, failed or refunded; deliveries are pending, shipped or delivered, with a tracking number required once shipped. ENUM types, CHECK constraints and triggers enforce these rules.
 - 12 classes, 2 association classes (CartItem, SaleItem), and their relationships:
   - Store 1 — * Retailer
   - Retailer 1 — * Listing (`store_inventory`) * — 1 Product
@@ -79,7 +102,8 @@ Bootstrap 5.3 and Chart.js 4 load from a CDN, so they need no install.
 
 ## 5. Logical Design
 
-- TODO: insert the EER diagram reverse-engineered in MySQL Workbench.
+![EER diagram reverse-engineered in MySQL Workbench](docs/eer_diagram.png)
+
 - Every foreign key uses `ON UPDATE CASCADE`. The `ON DELETE` action is listed per key.
 
 | Table | Primary key | Foreign keys (ON DELETE) | Other constraints |
@@ -104,7 +128,7 @@ Bootstrap 5.3 and Chart.js 4 load from a CDN, so they need no install.
   - `zip_code` is its own table, which removes the transitive dependency zip → city, state.
   - `sale_item.unit_price` is the price at purchase time, not a copy of the current listing price.
   - An order's total is computed by `fn_order_total`, not stored.
-- TODO: expand the normalization discussion.
+- From conceptual to logical design: the 12 classes and 2 association classes map to 15 tables. The multi-valued `location` attribute became the `zip_code` table, and the association classes CartItem and SaleItem became the `cart_item` and `sale_item` tables, each with a composite primary key.
 
 ## 6. Database Programming Objects
 
@@ -125,6 +149,10 @@ Bootstrap 5.3 and Chart.js 4 load from a CDN, so they need no install.
   4. Error pages for 404, 405 and 500, plus a handler for any `DBError` a route does not catch.
 
 ## 7. User Flow
+
+The activity diagram shows the administrator's path through the application. The table below lists what the administrator does on each page.
+
+![User-flow activity diagram](docs/user_flow_activity_diagram.png)
 
 All list tables can be sorted by clicking a column header.
 
@@ -153,20 +181,29 @@ CRUD coverage by table:
 
 ## 8. Lessons Learned
 
-- **Technical expertise gained:** TODO
-- **Insights (time management, data domain):** TODO
-- **Alternative designs considered:** TODO
+- **Technical expertise gained:** applying the design feedback from the instructor's comments; choosing foreign key actions; turning the multi-valued location attribute into a `zip_code` table to reach 3NF; and building a CRUD front end in Flask connected to the MySQL database.
+- **Insights (time management, data domain):**
+  - How many parts of an application like this touch one another: a single purchase involves a customer, an address, a listing, a payment and a delivery.
+  - During front-end testing, searching or filtering on a single column was not very intuitive, so we made table columns sortable by clicking the header: text sorts alphabetically, numbers by value and dates in time order, each ascending or descending.
+- **Alternative designs considered:**
+  - Including a country in addresses.
+  - Soft deletes instead of blocking deletes with `RESTRICT`.
+  - A dashboard for data analysis and result filtering, to help administrators follow inventory and sales performance.
 - **Code not working / known issues:**
   - `sp_update_retailer` does not reject an empty retailer name; the Flask route checks it instead.
   - The sample data's dates are fixed at 2026-11-30. With the event scheduler on, unpaid pending orders are cancelled after 14 days and carts are purged after 30 days.
-  - TODO: anything else found during testing.
+  - Fixed during testing: the create and edit forms failed with `TemplateNotFound` because `app.py` rendered `products/detail.html` and similar names, while the form templates are named `form.html`. Correcting seven lines in `app.py` resolved it.
 
 ## 9. Future Work
 
-- **Planned uses of the database:** TODO
+- **Planned uses of the database:**
+  - A customer-facing storefront on the same database
+  - Analyzing the sales data with machine learning models such as linear regression or SVM
 - **Areas for added functionality:**
   - A customer role: browse products, manage the cart, and check out through one transaction that turns a cart into an order
   - A retailer role that manages only its own listings
   - Creating customers and addresses from the admin pages
   - More complex analytics, such as month-over-month growth with window functions
-  - TODO: refine this list
+  - Role-based access to the application
+  - An audit log table recording which admin changed what and when
+  - An AI agent workflow in the front end that helps users retrieve and modify information automatically

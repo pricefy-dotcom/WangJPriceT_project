@@ -2,8 +2,6 @@
 
 Group WangJPriceT
 
-> **Status:** preliminary outline of the final report. Each section lists what is already built; items marked **TODO** still need to be written.
-
 ## Repository Contents
 
 | Path | What it is |
@@ -176,8 +174,6 @@ CRUD coverage by table:
 | Read | all 15 tables |
 | Update | product, retailer, store_inventory, app_user, sale, payment, delivery |
 | Delete | product, retailer, store_inventory, app_user, review (plus cascades) |
-
-- TODO: add screenshots of the main pages.
 
 ## 8. Lessons Learned
 
